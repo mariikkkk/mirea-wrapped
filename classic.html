@@ -794,6 +794,57 @@ button,#card{-webkit-tap-highlight-color:transparent}
 #home.finding.tight #search{overflow-y:auto;padding:4px 6px 9px;width:94%}
 #home.finding.tight #choices{min-height:46px}
 #home.finding.tight #msg{min-height:36px}
+#card .subjectList .subject{width:100%;margin:0}
+#card .subjectList .subject:active{scale:.98}
+#card .allSubjects{
+ display:flex;gap:3cqw;align-items:center;justify-content:center;align-self:center;
+ font:720 4cqw/1 Golos,Arial,sans-serif;letter-spacing:-.02em;color:var(--ink);
+ margin-top:4cqw;padding:3.3cqw 6cqw;border:.6cqw solid;border-radius:20cqw;
+ background:var(--acid);box-shadow:.8cqw 1cqw var(--ink)
+}
+#card .allSubjects:after{content:'';border:solid currentColor;border-width:0 .6cqw .6cqw 0;width:1.55cqw;height:1.55cqw;rotate:-45deg}
+#card .allSubjects:active{box-shadow:.3cqw .35cqw var(--ink)}
+@media(min-aspect-ratio:9/17){
+ #card .storySheet[data-kind=match] .hero{width:21cqw;height:20cqw}
+ #card .storySheet[data-kind=match] .storyScene small{margin-top:3cqw}
+ #card .storySheet[data-kind=match] .subjectList{gap:1.9cqw;margin-top:3.3cqw}
+ #card .storySheet[data-kind=match] .allSubjects{margin-top:3cqw}
+}
+#subjectRanking{
+ width:min(94vw,465px);max-width:96vw;max-height:90vh;max-height:min(90dvh,780px);padding:0;
+ background:var(--paper);overflow:hidden;border:3px solid var(--ink);border-radius:22px;
+ color:var(--ink);box-shadow:5px 6px var(--ink);font:600 clamp(14px,3.8vw,16px)/1.25 Golos,Arial,sans-serif
+}
+#subjectRanking[open]{display:flex;flex-direction:column}
+#subjectRanking::backdrop{background:#10102dc9;backdrop-filter:blur(5px)}
+.rankHeader{background:var(--rose);position:relative;padding:16px 16px 13px;border-bottom:2px solid;flex:none}
+.rankHeader h2{margin:0 40px 5px 0;font:normal clamp(23px,6.6vw,32px)/1.1 O;text-transform:uppercase;letter-spacing:-.025em}
+.rankHeader p{margin:0;font-size:.88em;font-weight:720}
+.rankHint{font-size:.84em;margin-top:8px;font-weight:550}
+#subjectRanking .rankClose{display:grid;place-items:center;position:absolute;right:11px;top:11px;width:38px;height:38px;
+ border:2px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:2px 2px var(--ink);font:700 26px/1 Arial}
+.rankList{padding:10px 12px 14px;list-style:none;margin:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}
+.rankList li+li{margin-top:8px}
+.rankList details{border:2px solid var(--ink);border-radius:13px;background:#fff;box-shadow:2px 2px var(--ink);overflow:hidden}
+.rankList .leader details{background:#f2ffbe}
+.rankList summary{cursor:pointer;display:grid;grid-template-columns:27px 1fr 18px;gap:4px 10px;padding:12px;align-items:center;list-style:none}
+.rankList summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;border-radius:11px}
+.rankList summary::-webkit-details-marker{display:none}
+.rankPlace{display:grid;place-items:center;background:var(--paper);font:normal 17px/1 O;grid-row:1/3;align-self:start;
+ width:28px;height:29px;border:2px solid;border-radius:8px;box-shadow:1px 2px var(--ink)}
+.leader .rankPlace{background:#ffdb4a}
+.rankName{overflow-wrap:anywhere;letter-spacing:-.02em;font-weight:690}
+.rankCount{color:#2241d4;grid-column:2;font-weight:720;font-size:.92em}
+.rankArrow{grid-column:3;grid-row:1/3;width:10px;height:10px;justify-self:center;rotate:45deg;border:solid;border-width:0 2.5px 2.5px 0;transition:rotate .2s}
+details[open] .rankArrow{rotate:225deg}
+.rankChart{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;padding:11px;border-top:1.5px dashed;background:var(--paper);font-size:.86em}
+.rankTrack{height:42px;display:flex;align-items:end;background:#e1e4ff;overflow:hidden;border-radius:5px;margin-bottom:4px}
+.rankTrack i{width:100%;background:var(--blue);border-radius:5px;transform-origin:bottom}
+@media(prefers-reduced-motion:no-preference){.rankTrack i{animation:rankUp .34s ease-out backwards}}
+@keyframes rankUp{from{transform:scaleY(0)}}
+@media(max-height:460px){.rankHeader{padding:10px 15px}.rankHint{display:none}.rankHeader h2{font-size:21px}}
+#msg{scroll-margin-bottom:18px}
+@media(max-height:590px){#home:not(.finding):has(#msg:not([hidden])) main{padding-block:22px}#home:not(.finding):has(#msg:not([hidden])) :is(.jet,.wave,.curly,.gift,.art,.spark,#bulbs){display:none}}
 </style>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -1194,7 +1245,14 @@ const groups={"БАСО-01-22":441,"БАСО-01-23":670,"БАСО-01-24":4716,"�
 const key=s=>s.toUpperCase().replace(/[^А-ЯЁA-Z0-9]/g,'').replace(/[ABCEHKMOPTX]/g,c=>'АВСЕНКМОРТХ'['ABCEHKMOPTX'.indexOf(c)])
 const names=Object.keys(groups).sort(), input=$('group'), list=$('choices')
 let index=-1, results=[], request
-function message(t=''){$('msg').textContent=t;$('msg').hidden=!t}
+function message(t=''){
+ const msg=$('msg')
+ msg.textContent=t;msg.hidden=!t
+ if(t)requestAnimationFrame(()=>{
+  if(!msg.hidden&&msg.getBoundingClientRect().bottom+12>innerHeight)
+   msg.scrollIntoView({block:'end',behavior:'instant'})
+ })
+}
 function select(n){input.value=n;list.hidden=true;$('clear').hidden=false;message();index=-1}
 function suggest(){
  const q=key(input.value)
@@ -2000,7 +2058,7 @@ const shortSubject=t=>t.replace(/^(программирование на язы�
 function extras(s,slots,days){
  const campuses=new Set(),chains=new Map(),routes=new Map()
  let sat=0,satDays=0,satMinutes=0,vr=0,breaks=0,moves=0,sprints=0,short=0,remote=0
- const calendar={}
+ const calendar={},subjectMonths=new Map()
  for(const [d,times] of days){
   const saturday=new Date(d*dayMS).getUTCDay()===6
   if(saturday)satDays++
@@ -2008,6 +2066,10 @@ function extras(s,slots,days){
   let lastRoom,previous,run=0
   for(const [j,t] of times.entries()){
    const a=slots.get(t),names=[...a.subjects],name=names.length===1?names[0]:null
+   for(const subject of names){
+    if(!subjectMonths.has(subject))subjectMonths.set(subject,[0,0,0,0])
+    subjectMonths.get(subject)[new Date(t).getUTCMonth()-8]++
+   }
    calendar[d].push([new Date(t).toISOString().slice(11,16),names.join(' / ')||'Занятие',[...a.rooms].join(' / ')])
    if(saturday){
     sat++;satMinutes+=a.duration/60000
@@ -2045,7 +2107,7 @@ function extras(s,slots,days){
   const max=Math.max(...list.map(x=>x[0])),matches=list.filter(x=>x[0]===max)
   return {subject,max,start:matches[0][2],end:matches[0][3],n:matches.length,minutes:Math.min(...matches.map(x=>x[1]))}
  }).sort((a,b)=>b.max-a.max||b.n-a.n)[0]
- Object.assign(s,{sat,satDays,satMinutes,vr,breaks,moves,sprints,short,remote,campuses:campuses.size,calendar,longest,route:[...routes].sort((a,b)=>b[1]-a[1])[0]})
+ Object.assign(s,{sat,satDays,satMinutes,vr,breaks,moves,sprints,short,remote,campuses:campuses.size,calendar,subjectMonths,longest,route:[...routes].sort((a,b)=>b[1]-a[1])[0]})
  s.focus=featured(s,slots)
  s.type=archetype(s)
  s.badges=badges(s)
@@ -2114,7 +2176,7 @@ function stories(s){
  if(s.moves)out.push(['МИРЭА — это спорт',words(s.moves,'переход','перехода','переходов'),s.sprints?'Столько смен аудиторий. Из них '+s.sprints+' — за 10 минут или быстрее. Физру можно было и не ставить.':'Между аудиториями. Самый частый маршрут — '+s.route[0]+'.','shoe'])
  if(s.subjects.length){
   const tie=s.subjects.filter(x=>x[1]===s.subjects[0][1]).length
-  out.push([tie===3?'Любовный треугольник':'Предметы семестра',tie===3?'Всё сложно':tie>1?'Ничья!':'Твой топ',tie===3?'Сразу три предмета делят первое место.':'По количеству пар за семестр.','match'])
+  out.push([tie===3?'Любовный треугольник':'Предметы семестра',tie===3?'Всё сложно':tie>1?'Ничья!':'Твой топ',tie>1?'На первом месте '+words(tie,'предмет','предмета','предметов')+' по '+lessonCount(s.subjects[0][1])+'.':'По количеству пар за семестр.','match'])
  }
  if(s.focus){
   const f=s.focus
@@ -2173,6 +2235,7 @@ $('search').onsubmit=async e=>{
   $('home').inert=true
   document.body.style.overflow='hidden'
   $('pause').focus()
+  paused=false
   show(0,0)
  }catch(err){
   if(request!==current||signal.aborted&&signal.reason!=='timeout')return
@@ -2239,6 +2302,7 @@ function decorate(card,d,icon){
 function toggle(value=!paused){
  paused=value
  if(paused){
+  for(const stub of card.querySelectorAll('.torn .tear'))stub.hidden=true
   for(const a of card.getAnimations({subtree:true})){
    if(Number.isFinite(a.effect.getTiming().iterations))a.finish()
   }
@@ -2352,7 +2416,7 @@ function activate(page){
  card.dataset.kind=icon
  card.style.color=sheet.style.color
  card.style.backgroundColor=sheet.style.backgroundColor
- toggle(false)
+ toggle(paused)
  $('jump').textContent=(pos+1)+' / '+slides.length
  $('bars').innerHTML=slides.map((_,j)=>'<i><b style="transform:scaleX('+(j<pos?1:0)+')"></b></i>').join('')
  $('prev').disabled=!pos;$('next').innerHTML=controlIcon(table?'again':'next');$('next').setAttribute('aria-label',table?'Заново':'Дальше')
@@ -2450,7 +2514,7 @@ window.addEventListener('resize',()=>{discardGesture();finishMotion()})
 $('closeStory').onclick=stop;$('prev').onclick=()=>show(pos-1);$('next').onclick=()=>show(pos+1);$('pause').onclick=()=>toggle()
 $('viewer').onclick=e=>{if(e.target===$('viewer'))stop()}
 document.addEventListener('keydown',e=>{
- if($('viewer').hidden||picker.open)return
+ if($('viewer').hidden||picker.open||$('subjectRanking')?.open)return
  if(e.key==='Escape')stop()
  if(e.key==='ArrowRight')show(pos+1)
  if(e.key==='ArrowLeft')show(pos-1)
@@ -2789,7 +2853,11 @@ const layouts={
   add(stub,'div','mono','ОТОРВАТЬ БИЛЕТ  ✂')
   const reveal=add(root,'div','punch', 'Одно место в первом ряду.')
   stub.onclick=()=>{
-   scrubTimer();ticket.classList.add('torn');stub.disabled=true
+   scrubTimer()
+   stub.disabled=true
+   if(paused||still.matches)stub.hidden=true
+   else stub.addEventListener('animationend',e=>{if(e.animationName==='rip')stub.hidden=true})
+   ticket.classList.add('torn')
    reveal.textContent='А по факту — очередь за булочкой. Приятного просмотра!'
   }
  },
@@ -2893,9 +2961,25 @@ const layouts={
   function reset(){range.value=below;point(below,true)}
   reset()
   // Keep the reveal finished after the first interaction. Only reading pauses playback.
-  range.oninput=()=>{plot.classList.add('explored');point(+range.value,false)}
-  range.onpointerdown=()=>plot.classList.add('explored','reading')
-  range.onpointerup=range.onpointercancel=range.onlostpointercapture=range.onblur=()=>{plot.classList.remove('reading');reset()}
+  let returnTimer
+  function returnLater(){
+   clearTimeout(returnTimer)
+   returnTimer=setTimeout(()=>{if(plot.isConnected)reset()},2000)
+  }
+  range.oninput=()=>{
+   plot.classList.add('explored')
+   point(+range.value,false)
+   if(!plot.classList.contains('reading'))returnLater()
+  }
+  range.onpointerdown=()=>{
+   clearTimeout(returnTimer)
+   plot.classList.add('explored','reading')
+  }
+  range.onpointerup=range.onpointercancel=range.onlostpointercapture=range.onblur=()=>{
+   if(!plot.classList.contains('reading'))return
+   plot.classList.remove('reading')
+   returnLater()
+  }
   range.onkeydown=e=>{
    if(e.key.startsWith('Arrow'))e.stopPropagation()
   }
@@ -2965,18 +3049,7 @@ function heatmap(box){
 }
 function details(box,icon){
  if(icon==='heat')heatmap(box)
- if(icon==='match'){
-  const list=add(box,'div','subjectList')
-  stats.subjects.slice(0,3).forEach(([name,n],i)=>{
-   const item=add(list,'div','subject')
-   item.style.setProperty('--i',i)
-   add(item,'span',n===stats.subjects[0][1]?'winner':'').innerHTML=lineIcon('M12 21C-8 7 7-2 12 7c5-9 20 0 0 14Z')
-   add(item,'div','',shortSubject(name))
-   add(item,'b','',n).dataset.unit=plural(n)
-   item.style.setProperty('--amount',100*n/stats.subjects[0][1]+'%')
-   item.setAttribute('aria-label',name+' · '+lessonCount(n))
-  })
- }
+ if(icon==='match')subjectPreview(box,stats)
  if(icon==='avatar'){
   const traits=add(box,'div','traits')
   stats.traits.forEach(([k,v])=>{
@@ -3016,7 +3089,7 @@ $('jump').onclick=()=>{
   const btn=add(options,'button',i===pos?'here':'')
   add(btn,'b','',String(i+1).padStart(2,'0'))
   add(btn,'span','',s[3]==='code'?s[0]:menuLabels[s[3]])
-  btn.onclick=()=>{picker.close('go');show(i)}
+  btn.onclick=()=>{picker.close('go');toggle(keepPaused);show(i)}
  })
  picker.returnValue=''
  picker.showModal()
@@ -3078,7 +3151,14 @@ $('save').onclick=async()=>{
  label((data.rarityName+' • '+data.rarity).toUpperCase(),-8,11,38,ink,'Golos',604);g.restore()
  label(title.toUpperCase(),531,929,97,cream,'O',836)
  label(groupName,532,1118,86,ink,'O',817)
- ;[[data.count,'ПАР'],[fmt(data.hours),'ЧАСОВ'],[data.days,'ДНЕЙ'],[data.badges.length,'АЧИВОК']].forEach(([v,k],i)=>{
+ const totals=[
+  [data.count,plural(data.count)],
+  [fmt(data.hours),Number.isInteger(data.hours)?forms(data.hours,'час','часа','часов'):'часа'],
+  [data.days,forms(data.days,'день','дня','дней')],
+  [data.badges.length,forms(data.badges.length,'ачивка','ачивки','ачивок')]
+ ]
+ totals.forEach(([v,unit],i)=>{
+  const k=unit.toUpperCase()
   let x=217+210*i
   label(v,x,1234,78,blue,'O',177);label(k,x,1281,28,ink,'Golos',174)
  })
@@ -3094,6 +3174,87 @@ $('save').onclick=async()=>{
  label(split.slice(0,half).join(' '),531,1711,36,ink,'Golos',795)
  label(split.slice(half).join(' '),531,1757,36,ink,'Golos',795)
  const a=document.createElement('a');a.download='MIREA-Wrapped-'+groupName+'.png';a.href=c.toDataURL();a.click()
+}
+
+function subjectPreview(box,s){
+ const list=add(box,'div','subjectList interactive')
+ for(const [i,[name,count]] of s.subjects.slice(0,3).entries()){
+  const item=add(list,'button','subject')
+  item.type='button'
+  item.style.setProperty('--i',i)
+  add(item,'span',count===s.subjects[0][1]?'winner':'').innerHTML=lineIcon('M12 21C-8 7 7-2 12 7c5-9 20 0 0 14Z')
+  add(item,'div','',shortSubject(name))
+  add(item,'b','',count).dataset.unit=plural(count)
+  item.style.setProperty('--amount',100*count/s.subjects[0][1]+'%')
+  item.setAttribute('aria-label',name+' · '+lessonCount(count)+' · Открыть по месяцам')
+  item.setAttribute('aria-haspopup','dialog')
+  item.onclick=()=>openSubjectRanking(s,i)
+ }
+ const all=add(box,'button','interactive allSubjects','Весь рейтинг · '+s.subjects.length)
+ all.setAttribute('aria-haspopup','dialog')
+ all.type='button'
+ all.onclick=()=>openSubjectRanking(s)
+}
+function openSubjectRanking(s,selected=-1){
+ if($('subjectRanking'))return
+ const resumePaused=paused
+ toggle(true)
+ const dialog=add(document.body,'dialog','')
+ dialog.id='subjectRanking'
+ dialog.setAttribute('aria-labelledby','rankingTitle')
+ const header=add(dialog,'div','rankHeader')
+ const title=add(header,'h2','','Рейтинг предметов')
+ title.id='rankingTitle'
+ const close=add(header,'button','rankClose','×')
+ close.setAttribute('aria-label','Закрыть рейтинг')
+ close.onclick=()=>dialog.close()
+ add(header,'p','',nameOfGroup+' · '+words(s.subjects.length,'предмет','предмета','предметов'))
+ add(header,'div','rankHint','Нажми на предмет, чтобы увидеть пары по месяцам')
+ const list=add(dialog,'ol','rankList')
+ let place=0,selectedItem
+ s.subjects.forEach(([name,count],i)=>{
+  if(!i||count!==s.subjects[i-1][1])place=i+1
+  const row=add(list,'li',place===1?'leader':'')
+  row.value=place
+  const entry=add(row,'details','')
+  const summary=add(entry,'summary','')
+  add(summary,'span','rankPlace',place).setAttribute('aria-label',place+' место')
+  add(summary,'span','rankName',name)
+  add(summary,'span','rankCount',lessonCount(count))
+  add(summary,'span','rankArrow').setAttribute('aria-hidden','true')
+  const chart=add(entry,'div','rankChart')
+  const months=s.subjectMonths.get(name)
+  const peak=Math.max(1,...months)
+  for(const [j,label] of ['Сен','Окт','Ноя','Дек'].entries()){
+   const col=add(chart,'div','')
+   const bar=add(col,'div','rankTrack')
+   bar.setAttribute('aria-hidden','true')
+   add(bar,'i','').style.height=100*months[j]/peak+'%'
+   add(col,'span','',label+' ')
+   add(col,'b','',months[j])
+  }
+  entry.ontoggle=()=>{
+   if(!entry.open||!dialog.open)return
+   for(const other of list.querySelectorAll('details[open]'))if(other!==entry)other.open=false
+   requestAnimationFrame(()=>{
+    if(!entry.open||!dialog.open)return
+    const a=entry.getBoundingClientRect(),b=list.getBoundingClientRect()
+    if(a.top<b.top||a.bottom>b.bottom)list.scrollTop+=a.top-b.top-8
+   })
+  }
+  if(i===selected){entry.open=true;selectedItem=entry}
+ })
+ dialog.addEventListener('click',e=>{
+  if(e.target!==dialog)return
+  const r=dialog.getBoundingClientRect()
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()
+ })
+ dialog.onclose=()=>{
+  dialog.remove()
+  if(!$('viewer').hidden&&stats===s)toggle(resumePaused)
+ }
+ dialog.showModal()
+ if(selectedItem)selectedItem.querySelector('summary').focus({preventScroll:true})
 }
 
 </script><!--Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
