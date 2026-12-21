@@ -377,7 +377,7 @@ button,#card{-webkit-tap-highlight-color:transparent}
 .hourTally div:last-child b{color:#b31a64}
 .hourReveal{animation:hoursIn 1s .2s var(--out) backwards}
 .hourPin{animation:reveal .35s .9s var(--out) backwards}
-.hourPlot:is(.reading,:focus-within) g{animation:none}
+.hourPlot.explored :is(.hourReveal,.hourPin){animation:none}
 @keyframes hoursIn{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 
 #card :where(.storySheet)[data-kind=podium] :is(#decor,.storyDecor) i{opacity:.23}
@@ -772,11 +772,13 @@ button,#card{-webkit-tap-highlight-color:transparent}
  position:fixed;inset:var(--find-top,0px) 0 auto;min-height:0;
  height:var(--find-height,100dvh);--mast:clamp(62px,calc(var(--find-height) * .19),90px);
  --space:clamp(9px,calc(var(--find-height) * .03),14px);
+ --control:clamp(44px,calc(var(--find-height) * .13),54px);
+ --safe:env(safe-area-inset-top,0px);--bottom:max(16px,env(safe-area-inset-bottom,0px));
 }
-#home.finding :is(header,footer,.tag,.season,.jet,.wave,.curly,.spark,#bulbs){position:absolute;visibility:hidden;pointer-events:none}
+#home.finding #bulbs,#home.finding :is(header,footer,.tag,.season,.jet,.wave,.curly,.spark){position:absolute;visibility:hidden;pointer-events:none}
 #home.finding main{
  width:min(100%,490px);height:min(100%,550px);min-height:0;margin:auto;
- padding:calc(var(--mast) + env(safe-area-inset-top,0px)) 0 max(16px,env(safe-area-inset-bottom,0px));
+ padding:calc(var(--mast) + var(--safe)) 0 var(--bottom);
 }
 #home.finding main h1{
  position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;
@@ -791,15 +793,38 @@ button,#card{-webkit-tap-highlight-color:transparent}
 #home.finding main :is(.left,.cat){left:5%}
 #home.finding main :is(.right,.fir){right:5%}
 #home.finding #search{display:flex;flex-direction:column;gap:var(--space);height:100%;margin:auto}
-#home.finding :is(.field,.cta){flex:none;height:clamp(44px,calc(var(--find-height) * .13),54px);margin:0}
+#home.finding :is(.field,.cta){flex:none;height:var(--control);margin:0}
 #home.finding .cta:hover{translate:0}
 #home.finding #choices{
  position:static;flex:0 1 auto;min-height:0;max-height:none;overscroll-behavior:contain;
- touch-action:pan-y;scrollbar-width:thin
+ touch-action:pan-y;scrollbar-width:thin;animation-delay:.11s;animation-fill-mode:backwards
 }
 #home.finding #choices button{padding:12px 18px;min-height:44px}
 #home.finding #choices button+button{border-top:1px solid #13142a20}
 #home.finding #msg{padding-top:2px;min-height:0;overflow:auto}
+/* With no suggestions, reserve just the two controls below the artwork. */
+#home.finding.roomy:not(.tight) main{
+ --panel:min(var(--find-height),470px);
+ --mast:calc(var(--panel) - var(--safe) - var(--bottom) - var(--control) * 2 - var(--space) - 6px);
+ height:var(--panel)
+}
+#home.finding.roomy main h1{
+ top:calc(var(--safe) + var(--mast) * .51);line-height:.98;
+ font-size:min(19vw,93px,calc(var(--mast) * .36));
+ transform:translateY(-50%) rotate(-5deg)
+}
+#home.finding.roomy main h1 span{display:block;font-size:.87em;margin:0}
+#home.finding.roomy main :is(.art,.gift){
+ width:min(20vw,96px,calc(var(--mast) * .36));top:calc(var(--safe) + var(--mast) * .14);
+ filter:drop-shadow(3px 4px var(--ink))
+}
+#home.finding.roomy main :is(.left,.cat){left:3%}
+#home.finding.roomy main :is(.right,.fir){right:3%}
+#home.finding.roomy.withSeason main .season{
+ visibility:visible;left:50%;top:calc(var(--safe) + var(--mast) * .07);
+ transform:translateX(-50%) rotate(3deg);font-size:11px;padding:5px 13px
+}
+#home.finding.roomy.withSeason main h1{top:calc(var(--safe) + var(--mast) * .565)}
 #home.finding.tight{--mast:12px;--space:9px}
 #home.finding.tight main :is(h1,.gift,.art){visibility:hidden}
 #home.finding.tight :is(.field,.cta){height:42px}
@@ -1310,21 +1335,32 @@ function mobileSearch(){
  const mobile=matchMedia('(max-width:760px), (pointer:coarse)')
  const visibleHeight=()=>Math.round(viewport?.height||innerHeight)
  let active=false,baseline=0,smallest=0,frameId=0
+ const motion=matchMedia('(prefers-reduced-motion: reduce)')
+ const running=new Map()
  function arrange(open){
-  if(active===open)return
+  const roomy=open&&list.hidden
+  if(active===open&&root.classList.contains('roomy')===roomy)return
+  const typing=active&&open
   active=open
-  const parts=[...root.querySelectorAll('h1,.gift,.art,#search')]
+  const parts=[...root.querySelectorAll(typing?'h1 i,.gift,.art,.field,.cta':'h1,.gift,.art,#search')]
   const boxes=parts.map(el=>el.getBoundingClientRect())
+  for(const a of running.values())a.cancel()
+  running.clear()
   root.classList.toggle('finding',open)
-  if(!open)root.classList.remove('tight')
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches||root.inert)return
+  root.classList.toggle('roomy',roomy)
+  if(!open)root.classList.remove('tight','withSeason')
+  if(motion.matches||root.inert)return
+  const targets=parts.map(el=>el.getBoundingClientRect())
   parts.forEach((el,i)=>{
-   const to=el.getBoundingClientRect(),from=boxes[i]
+   const to=targets[i],from=boxes[i]
    if(!to.width||!from.width)return
-   const dy=Math.max(-120,Math.min(120,from.top-to.top))
-   const scale=el===form?1:Math.max(.65,Math.min(1.55,from.height/to.height))
-   el.animate([{translate:'0 '+dy+'px',scale,opacity:.35},{translate:'0 0',scale:1,opacity:1}],
-     {duration:255,easing:'cubic-bezier(.22,.72,.26,1)'})
+   const dx=from.x-to.x+(from.width-to.width)/2
+   const dy=typing?from.y-to.y+(from.height-to.height)/2:Math.max(-120,Math.min(120,from.top-to.top))
+   const scale=el===form?1:Math.max(.5,Math.min(2,from.height/to.height))
+   const a=el.animate([{translate:dx+'px '+dy+'px',scale,opacity:typing?1:.35},{translate:'0 0',scale:1,opacity:1}],
+     {duration:typing?295:255,easing:'cubic-bezier(.22,.72,.26,1)'})
+   running.set(el,a)
+   a.onfinish=()=>{if(running.get(el)===a)running.delete(el)}
   })
  }
  function measure(){
@@ -1332,6 +1368,7 @@ function mobileSearch(){
   root.style.setProperty('--find-height',h+'px')
   root.style.setProperty('--find-top',Math.round(viewport?.offsetTop||0)+'px')
   root.classList.toggle('tight',h<280)
+  root.classList.toggle('withSeason',h>=360)
   smallest=Math.min(smallest,h)
  }
  function update(){
@@ -1355,6 +1392,8 @@ function mobileSearch(){
   measure()
   arrange(true)
  }
+ // Reflow only when the suggestion list opens or closes, not on every keystroke.
+ new MutationObserver(()=>{if(active)arrange(true)}).observe(list,{attributes:true,attributeFilter:['hidden']})
  input.addEventListener('focus',begin)
  input.addEventListener('blur',e=>{
   if(form.contains(e.relatedTarget))return
@@ -2962,12 +3001,12 @@ const layouts={
   range.setAttribute('aria-label','Часы групп по возрастанию')
   function reset(){range.value=below;point(below,true)}
   reset()
-  range.oninput=()=>{scrubTimer();point(+range.value,false)}
-  range.onpointerdown=()=>{scrubTimer();plot.classList.add('reading')}
+  // Keep the reveal finished after the first interaction. Only reading pauses playback.
+  range.oninput=()=>{plot.classList.add('explored');point(+range.value,false)}
+  range.onpointerdown=()=>plot.classList.add('explored','reading')
   range.onpointerup=range.onpointercancel=range.onlostpointercapture=range.onblur=()=>{plot.classList.remove('reading');reset()}
   range.onkeydown=e=>{
    if(e.key.startsWith('Arrow'))e.stopPropagation()
-   if(e.key==='Home'||e.key==='End')scrubTimer()
   }
   add(panel,'div','hourHint','Проведи по графику для сравнения')
   const tally=add(panel,'div','hourTally')
